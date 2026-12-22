@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1636">
+  <meta name="description" content="Gebug Izar: game arcade pukul-pukulan. Pukul Izar yang nongol dari lubang, hindari yang ngambek, dan kejar skor tertinggi.">
+  <title>Gebug Izar - Arcade Pukul-Pukulan</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/Bungee-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Fredoka-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/izar-face.png" as="image" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-sound-on" viewBox="0 0 24 24">
+      <path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M18 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-sound-off" viewBox="0 0 24 24">
+      <path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24">
+      <rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/>
+      <rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <path d="M8 5.2 19 12 8 18.8z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24">
+      <path d="M4.5 12h13.5M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24">
+      <path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-retry" viewBox="0 0 24 24">
+      <path d="M19.2 12a7.2 7.2 0 1 1-2.3-5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M19.6 4.2v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="M4 11.2 12 4l8 7.2v7.6a1.2 1.2 0 0 1-1.2 1.2H5.2A1.2 1.2 0 0 1 4 18.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M9.5 20v-5.4h5V20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-mallet" viewBox="0 0 24 24">
+      <path d="M13.6 10.4 20 16.8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <g transform="rotate(-45 9 8.5)">
+        <rect x="1.8" y="4" width="14.4" height="9" rx="3" fill="currentColor"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <main class="page">
+    <aside class="side side--left" aria-hidden="true">
+      <span class="side__eyebrow">ARCADE / NO. 02</span>
+      <p class="side__title">NONGOL.<br>GEBUG.<br><span>ULANGI.</span></p>
+      <p class="side__copy">Pukul Izar yang mentongol dari lubang. Kumpulkan kombo, hindari yang ngambek, dan rebut skor tertinggi sebelum 45 detik habis.</p>
+    </aside>
+
+    <section class="stage" id="stage" data-state="menu" aria-label="Gebug Izar">
+      <div class="sky" aria-hidden="true">
+        <svg class="lights" viewBox="0 0 960 100" width="960" height="100">
+          <path d="M-10 14 Q 240 86 490 18" fill="none" stroke="#08122e" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M470 18 Q 720 86 970 14" fill="none" stroke="#08122e" stroke-width="2.6" stroke-linecap="round"/>
+          <g>
+            <g transform="translate(50 28)"><circle r="13" fill="#ffd23f" opacity=".2"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#ffd23f" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".8"/></g>
+            <g transform="translate(120 42)"><circle r="13" fill="#ff6b4a" opacity=".22"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#ff6b4a" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".7"/></g>
+            <g transform="translate(190 49)"><circle r="13" fill="#fff1cf" opacity=".2"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#fff1cf" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#ffffff" opacity=".8"/></g>
+            <g transform="translate(260 51)"><circle r="13" fill="#4fd6c8" opacity=".22"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#4fd6c8" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".75"/></g>
+            <g transform="translate(330 47)"><circle r="13" fill="#ff8fb3" opacity=".22"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#ff8fb3" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".75"/></g>
+            <g transform="translate(400 39)"><circle r="13" fill="#ffd23f" opacity=".2"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#ffd23f" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".8"/></g>
+            <g transform="translate(460 27)"><circle r="13" fill="#ff6b4a" opacity=".22"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#ff6b4a" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".7"/></g>
+            <g transform="translate(500 27)"><circle r="13" fill="#fff1cf" opacity=".2"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#fff1cf" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#ffffff" opacity=".8"/></g>
+            <g transform="translate(560 39)"><circle r="13" fill="#4fd6c8" opacity=".22"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#4fd6c8" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".75"/></g>
+            <g transform="translate(630 47)"><circle r="13" fill="#ff8fb3" opacity=".22"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#ff8fb3" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".75"/></g>
+            <g transform="translate(700 51)"><circle r="13" fill="#ffd23f" opacity=".2"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#ffd23f" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".8"/></g>
+            <g transform="translate(770 49)"><circle r="13" fill="#ff6b4a" opacity=".22"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#ff6b4a" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".7"/></g>
+            <g transform="translate(840 42)"><circle r="13" fill="#fff1cf" opacity=".2"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#fff1cf" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#ffffff" opacity=".8"/></g>
+            <g transform="translate(910 28)"><circle r="13" fill="#4fd6c8" opacity=".22"/><rect x="-2.2" y="-10" width="4.4" height="6" rx="1.4" fill="#08122e"/><circle r="6.2" fill="#4fd6c8" stroke="#08122e" stroke-width="2"/><circle cx="-2" cy="-2" r="1.7" fill="#fffbe8" opacity=".75"/></g>
+          </g>
+        </svg>
+      </div>
+
+      <aside class="hud" id="hud" aria-label="Papan skor dan kontrol">
+        <div class="topbar">
+          <button class="icon-btn" id="soundBtn" type="button" aria-label="Matikan suara" title="Matikan suara (M)">
+            <svg class="icon icon--sound-on"><use href="#icon-sound-on"></use></svg>
+            <svg class="icon icon--sound-off"><use href="#icon-sound-off"></use></svg>
+          </button>
+          <div class="brand-plaque" aria-hidden="true">
+            <svg class="brand-plaque__icon"><use href="#icon-mallet"></use></svg>
+            <span class="brand-plaque__text">GEBUG <b>IZAR</b></span>
+          </div>
+          <button class="icon-btn" id="pauseBtn" type="button" aria-label="Jeda" title="Jeda (P)">
+            <svg class="icon icon--pause"><use href="#icon-pause"></use></svg>
+            <svg class="icon icon--play"><use href="#icon-play"></use></svg>
+          </button>
+        </div>
+
+        <div class="hud__card hud__card--score">
+          <span class="hud__label">SKOR</span>
+          <strong class="hud__score" id="scoreValue">0</strong>
+          <span class="hud__sub">REKOR <b id="hudBest">0</b></span>
+        </div>
+
+        <div class="hud__card hud__card--timer" id="timerCard">
+          <div class="hud__row">
+            <span class="hud__label">WAKTU</span>
+            <span class="hud__time"><strong id="timeValue">45</strong><small>dtk</small></span>
+          </div>
+          <div class="meter meter--time"><span class="meter__fill" id="timeFill"></span></div>
+        </div>
+
+        <div class="hud__card hud__card--combo" id="comboCard">
+          <div class="hud__row">
+            <span class="hud__label">KOMBO</span>
+            <strong class="hud__combo" id="comboValue">x1</strong>
+          </div>
+          <div class="meter meter--combo"><span class="meter__fill" id="comboFill"></span></div>
+          <span class="hud__hint" id="comboHint">4 pukulan lagi ke x2</span>
+        </div>
+
+        <p class="hud__tip">
+          <span class="only-fine">Klik Izar yang nongol. Tombol <kbd>1</kbd>-<kbd>9</kbd> juga bisa.</span>
+          <span class="only-coarse">Ketuk Izar yang nongol. Hindari yang ngambek.</span>
+        </p>
+      </aside>
+
+      <div class="field-wrap">
+        <div class="field__sign" aria-hidden="true">ARENA GEBUG</div>
+        <div class="field" id="field"></div>
+      </div>
+
+      <section class="menu" id="menuOverlay" aria-label="Menu utama">
+        <div class="menu__hero">
+          <span class="eyebrow">ARCADE / NO. 02</span>
+          <h1 class="logo" aria-label="Gebug Izar">
+            <span class="logo__line logo__line--top" data-text="GEBUG">GEBUG</span>
+            <span class="logo__line logo__line--bottom" data-text="IZAR">IZAR</span>
+          </h1>
+          <p class="menu__tagline">Izar nongol? Gebug! Hati-hati yang ngambek.</p>
+          <ul class="legend" aria-label="Nilai pukulan">
+            <li><span class="legend__dot legend__dot--regular"></span>Izar biasa <b>+10</b></li>
+            <li><span class="legend__dot legend__dot--gold"></span>Izar emas <b>+30</b></li>
+            <li><span class="legend__dot legend__dot--bomb"></span>Izar ngambek <b>-20</b></li>
+          </ul>
+        </div>
+        <div class="menu__dock">
+          <button class="btn btn--primary btn--xl" id="startBtn" type="button">
+            MULAI GEBUG
+            <svg class="btn__icon"><use href="#icon-arrow"></use></svg>
+          </button>
+          <div class="menu__meta">
+            <span class="best-pill"><svg class="best-pill__star"><use href="#icon-star"></use></svg>Rekor terbaik <b id="menuBest">0</b></span>
+            <span class="best-pill best-pill--ghost">45 detik</span>
+          </div>
+          <p class="menu__hint">
+            <span class="only-fine">Cukup pakai mouse. Kursor jadi palu, lho.</span>
+            <span class="only-coarse">Pakai jari atau mouse. Palu siap melayang.</span>
+          </p>
+        </div>
+      </section>
+
+      <div class="overlay" id="pauseOverlay" hidden>
+        <div class="card card--pause" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <p class="card__eyebrow">TARIK NAPAS</p>
+          <h2 class="card__title card__title--ink" id="pauseTitle">JEDA</h2>
+          <p class="card__note">Izar nungguin sambil ngelus dada.</p>
+          <div class="card__actions">
+            <button class="btn btn--primary btn--lg" id="resumeBtn" type="button">
+              <svg class="btn__icon"><use href="#icon-play"></use></svg>LANJUT GEBUG
+            </button>
+            <button class="btn btn--ghost btn--lg" id="restartBtn" type="button">
+              <svg class="btn__icon"><use href="#icon-retry"></use></svg>ULANG DARI AWAL
+            </button>
+          </div>
+          <p class="card__hint">
+            <span class="only-fine">Tekan <kbd>P</kbd> atau <kbd>Esc</kbd> untuk lanjut</span>
+            <span class="only-coarse">Ketuk LANJUT GEBUG buat lanjut</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="overlay" id="overOverlay" hidden>
+        <div class="card card--over" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+          <span class="new-best" id="newBestBadge" hidden>REKOR BARU!</span>
+          <p class="card__eyebrow">45 DETIK BERES</p>
+          <h2 class="card__title" id="overTitle">WAKTU HABIS!</h2>
+          <p class="card__note" id="overNote">Tangan lo kayak kilat. Izar sampai kapok nongol.</p>
+          <div class="result">
+            <div class="result__cell result__cell--score">
+              <span class="result__label">SKOR</span>
+              <strong class="result__value" id="finalScore">0</strong>
+            </div>
+            <div class="result__cell">
+              <span class="result__label">KENA</span>
+              <strong class="result__num" id="finalHits">0</strong>
+            </div>
+            <div class="result__cell">
+              <span class="result__label">KOMBO</span>
+              <strong class="result__num" id="finalCombo">x1</strong>
+            </div>
+          </div>
+          <div class="tier" id="tier" data-tier="rookie">
+            <span class="tier__badge"><svg class="tier__star"><use href="#icon-star"></use></svg></span>
+            <span class="tier__name" id="tierName">MASIH GUGUP</span>
+            <span class="tier__best">Rekor <b id="finalBest">0</b></span>
+          </div>
+          <div class="card__actions">
+            <button class="btn btn--primary btn--lg" id="retryBtn" type="button">
+              <svg class="btn__icon"><use href="#icon-retry"></use></svg>GEBUG LAGI
+            </button>
+            <button class="btn btn--ghost btn--lg" id="homeBtn" type="button">
+              <svg class="btn__icon"><use href="#icon-home"></use></svg>KEMBALI KE MENU
+            </button>
+          </div>
+          <p class="card__hint">
+            <span class="only-fine">Tekan <kbd>R</kbd> atau <kbd>Spasi</kbd> buat main lagi</span>
+            <span class="only-coarse">Ketuk GEBUG LAGI buat main lagi</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="splash" id="splash" aria-hidden="true">GEBUG!</div>
+
+      <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+      <div class="mallet" id="mallet" aria-hidden="true">
+        <div class="mallet__art">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <defs>
+              <linearGradient id="malletWood" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#efbf7c"/>
+                <stop offset="1" stop-color="#c98745"/>
+              </linearGradient>
+              <linearGradient id="malletHead" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ff8258"/>
+                <stop offset="1" stop-color="#e2432a"/>
+              </linearGradient>
+              <clipPath id="malletClip">
+                <rect x="6.6" y="22.4" width="58.8" height="27.2" rx="8"/>
+              </clipPath>
+            </defs>
+            <line x1="42" y1="42" x2="102" y2="102" stroke="#0e2433" stroke-width="17" stroke-linecap="round"/>
+            <line x1="42" y1="42" x2="102" y2="102" stroke="url(#malletWood)" stroke-width="9.6" stroke-linecap="round"/>
+            <line x1="47" y1="42" x2="101" y2="96" stroke="#f8d8a6" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+            <g transform="rotate(-45 36 36)">
+              <rect x="3" y="18.8" width="66" height="34.4" rx="11" fill="#0e2433"/>
+              <g clip-path="url(#malletClip)">
+                <rect x="6.6" y="22.4" width="58.8" height="27.2" fill="url(#malletHead)"/>
+                <rect x="11" y="22.4" width="8.4" height="27.2" fill="#fff4d8"/>
+                <rect x="52.6" y="22.4" width="8.4" height="27.2" fill="#fff4d8"/>
+                <rect x="23" y="26.2" width="26" height="3.4" rx="1.7" fill="#ffffff" opacity=".38"/>
+                <rect x="6.6" y="43" width="58.8" height="6.6" fill="#8f2412" opacity=".35"/>
+              </g>
+              <path d="M36 28.4 L37.94 33.33 L43.23 33.65 L39.14 37.02 L40.47 42.15 L36 39.3 L31.53 42.15 L32.86 37.02 L28.77 33.65 L34.06 33.33 Z" fill="#ffd23f" stroke="#0e2433" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side side--right" aria-hidden="true">
+      <div class="keys-card">
+        <div class="keys-card__row"><kbd>Klik</kbd><span>Gebug Izar</span></div>
+        <div class="keys-card__row"><kbd>1 - 9</kbd><span>Pukul per lubang</span></div>
+        <div class="keys-card__row"><kbd>P</kbd><span>Jeda</span></div>
+        <div class="keys-card__row"><kbd>M</kbd><span>Suara</span></div>
+        <div class="keys-card__row"><kbd>R</kbd><span>Ulangi</span></div>
+      </div>
+      <p class="side__quote">"Izar boleh nongol,<br>asal jangan lupa gebug."</p>
+      <span class="side__mark">GEBUGIZAR / 2026</span>
+    </aside>
+  </main>
+
+  <div class="rotate" id="rotate" aria-hidden="true">
+    <svg class="rotate__icon" viewBox="0 0 64 64">
+      <rect x="20" y="12" width="24" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="3.5"/>
+      <circle cx="32" cy="45" r="2.2" fill="currentColor"/>
+      <path d="M8 26a25 25 0 0 1 14-15M56 38a25 25 0 0 1-14 15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M7 18v8h8M57 46v-8h-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <strong class="rotate__title">PUTAR HP KE PORTRAIT</strong>
+    <span class="rotate__copy">Gebug Izar paling enak dimainkan tegak.</span>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
