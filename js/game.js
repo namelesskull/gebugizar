@@ -1102,6 +1102,14 @@
     retrigger(malletEl, 'is-slam');
   }
 
+  // The art pivots on the grip (85%) so only the head (30%) swings.
+  const MALLET_HEAD = 0.3;
+  const MALLET_GRIP = 0.85;
+  const MALLET_REST = (-18 * Math.PI) / 180;
+  const MALLET_ARM = MALLET_HEAD - MALLET_GRIP;
+  const MALLET_OFFSET_X = MALLET_GRIP + MALLET_ARM * Math.cos(MALLET_REST) - MALLET_ARM * Math.sin(MALLET_REST);
+  const MALLET_OFFSET_Y = MALLET_GRIP + MALLET_ARM * Math.sin(MALLET_REST) + MALLET_ARM * Math.cos(MALLET_REST);
+
   function updateMallet(dt) {
     if (state === 'playing') {
       const k = 1 - Math.exp(-34 * dt);
@@ -1109,7 +1117,7 @@
       malletPos.x += (malletPos.tx - malletPos.x) * k;
       malletPos.y += (malletPos.ty - malletPos.y) * k;
       const vx = (malletPos.x - prevX) / Math.max(dt, 0.001);
-      const targetLean = clamp(vx * 0.022, -14, 14);
+      const targetLean = clamp(vx * 0.016, -10, 10);
       malletPos.lean += (targetLean - malletPos.lean) * (1 - Math.exp(-14 * dt));
     }
 
@@ -1118,8 +1126,9 @@
     malletEl.classList.toggle('is-visible', visible);
     if (state !== 'playing') malletEl.classList.remove('is-slam');
 
-    const head = malletSize * 0.3;
-    malletEl.style.transform = `translate3d(${(malletPos.x - head).toFixed(2)}px, ${(malletPos.y - head).toFixed(2)}px, 0)`;
+    const x = malletPos.x - malletSize * MALLET_OFFSET_X;
+    const y = malletPos.y - malletSize * MALLET_OFFSET_Y;
+    malletEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
     malletEl.style.setProperty('--lean', `${malletPos.lean.toFixed(1)}deg`);
   }
 
